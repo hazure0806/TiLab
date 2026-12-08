@@ -6,8 +6,6 @@ const nextConfig: NextConfig = {
   images: { unoptimized: true },
   // /company/ → company/index.html として出力し、どの静的ホスティングでも同じ URL で開けるようにする
   trailingSlash: true,
-  // ホーム直下の package-lock.json を誤ってワークスペースルートと判定させない
-  turbopack: { root: __dirname },
 };
 
 export default nextConfig;
