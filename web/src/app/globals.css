@@ -1,26 +1,38 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* 深い紺の夜空をベースに、星の光を思わせる淡い水色をアクセントにする */
+@theme {
+  --font-sans: var(--font-inter), var(--font-noto), system-ui, sans-serif;
+
+  --color-ink: #070b16;
+  --color-night: #0d1426;
+  --color-panel: #121b32;
+  --color-line: #1f2b48;
+  --color-mist: #94a3c4;
+  --color-snow: #e8edf7;
+  --color-star: #8fd3ff;
+  --color-glow: #c4b5fd;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-ink);
+  color: var(--color-snow);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: "palt";
+}
+
+::selection {
+  background: color-mix(in oklab, var(--color-star) 35%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }
