@@ -1,9 +1,9 @@
 import json
-import smtplib
-import ssl
 import os
-from email.mime.text import MIMEText
-from email.mime.multipart import MIMEMultipart
+
+import boto3
+
+ses = boto3.client("sesv2")
 
 
 def lambda_handler(event, context):
@@ -12,28 +12,20 @@ def lambda_handler(event, context):
     email = event.get("email")
     comment = event.get("comment")
 
-    # メールの設定
-    smtp_server = os.environ["SMTP_SERVER"]  # XserverのSMTPサーバー
-    smtp_port = 465
-    smtp_user = os.environ["SMTP_USER"]  # 環境変数から取得
-    smtp_password = os.environ["SMTP_PASSWORD"]  # 環境変数から取得
-
-    # メールの内容を作成
-    msg = MIMEMultipart()
-    msg["From"] = smtp_user
-    msg["To"] = os.environ["TO_MAIL_ADDRESS"] # 送信先のメールアドレス
-    msg["Subject"] = f"Contact Form Submission from {name}"
-
-    # メール本文
     body = f"Name: {name}\nEmail: {email}\n\nComment:\n{comment}"
-    msg.attach(MIMEText(body, "plain"))
 
-    # メール送信
+    # メール送信(Amazon SES)
     try:
-        context = ssl.create_default_context()
-        with smtplib.SMTP_SSL(smtp_server, smtp_port, context=context) as server:
-            server.login(smtp_user, smtp_password)
-            server.sendmail(smtp_user, "takeshi-iwata@t-i-connect.com", msg.as_string())
+        ses.send_email(
+            FromEmailAddress=os.environ["FROM_MAIL_ADDRESS"],
+            Destination={"ToAddresses": [os.environ["TO_MAIL_ADDRESS"]]},
+            Content={
+                "Simple": {
+                    "Subject": {"Data": f"Contact Form Submission from {name}", "Charset": "UTF-8"},
+                    "Body": {"Text": {"Data": body, "Charset": "UTF-8"}},
+                }
+            },
+        )
 
         return {
             "statusCode": 200,
